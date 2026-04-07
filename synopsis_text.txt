@@ -1,0 +1,372 @@
+Food Waste Management System (Food Share Platform) Synopsis
+Updated on: 2026-03-14
+1. Project Title
+Food Waste Management System (Food Share Platform)
+2. Student Details
+Student Name:
+UUCMS No: __________
+3. Introduction to the Company
+The Food Waste Management System is a digital Food Share platform that connects food donors with NGOs, shelters, and community kitchens. It reduces edible food wastage by enabling timely listing, request, pickup assignment, and delivery confirmation through a role-based workflow.
+4. Organizational Study
+Nature of Business: Social-impact platform for surplus food redistribution.
+Departments: Donor Operations, Receiver Coordination, Volunteer Logistics, Platform Support, and Administration.
+Infrastructure: Web portal/mobile-ready interface, geolocation support, secure APIs, centralized database, and notification service.
+5. Problem Identification
+Large quantities of edible food are wasted due to lack of real-time coordination between donors and recipients. Manual communication causes delays, food spoilage, and poor traceability. The proposed system solves this through automated matching, role-based operations, and audit-ready tracking.
+6. Disadvantages of Current System
+No centralized channel to connect donors and verified receivers quickly.
+Manual calls and messages lead to delayed response and food expiry.
+Lack of pickup coordination causes logistic inefficiency.
+No reliable historical records for reporting and compliance.
+Limited accountability and transparency across stakeholders.
+7. Advantages of Proposed System
+Real-time food listing and request workflow with status tracking.
+Role-based login for donor, receiver, volunteer, and admin.
+Automated pickup assignment and delivery confirmation.
+Reduced food wastage and improved community food access.
+Complete digital traceability with dashboard and reports.
+8. Project Modules
+Donor Login Module: post surplus food with quantity, expiry, and pickup window.
+Receiver Login Module: discover listings, request food, and confirm receipt.
+Volunteer Login Module: accept assignment, update pickup and delivery status.
+Admin Login Module: verify users, monitor operations, and manage escalations.
+Matching and Allocation Module: prioritize requests by proximity and urgency.
+Notification and Analytics Module: status alerts, impact metrics, and reports.
+Project Objective
+To build a robust BCA-level Food Share platform that minimizes edible food wastage through structured digital coordination between donors, receivers, volunteers, and admins, while ensuring transparent operations and measurable social impact.
+Scope of Project
+Enable surplus food listing, verification, and status-based lifecycle management.
+Provide request and acceptance workflow between verified receivers and donors.
+Support volunteer-based pickup and last-mile delivery tracking.
+Generate operational reports for donations, deliveries, and wastage prevention.
+Maintain secure role-based access and audit logs for compliance.
+Features of System
+Multi-role authentication with RBAC.
+Geo-aware listing and request visibility.
+Food category, quantity, and expiry-time capture.
+Request approval, assignment, and delivery status flow.
+In-app notifications for each workflow transition.
+Receiver confirmation and feedback collection.
+Admin analytics dashboard and exception monitoring.
+End-to-end transaction and action audit history.
+Limitation of System
+Depends on timely participation from donors, receivers, and volunteers.
+Quality of delivery depends on local transportation availability.
+Cold-chain handling for highly perishable food is not covered in baseline version.
+External government/municipality integration is outside current scope.
+Security Features
+Role-based API and interface access control.
+Secure password hashing and token/session expiration policy.
+Input validation and parameterized DB operations to prevent injection attacks.
+Transport-level encryption via HTTPS/TLS.
+Action-level audit logs for listing, request, assignment, and admin changes.
+Rate limiting and account lockout for suspicious login behavior.
+Database Tables (Very Important)
+Table: roles
+Column
+Data Type
+Constraint / Description
+role_id
+INTEGER
+Primary Key
+role_name
+VARCHAR(40)
+Unique, Not Null
+description
+VARCHAR(150)
+Nullable
+Table: users
+Column
+Data Type
+Constraint / Description
+user_id
+INTEGER
+Primary Key
+role_id
+INTEGER
+Foreign Key -> roles.role_id
+full_name
+VARCHAR(120)
+Not Null
+email
+VARCHAR(120)
+Unique, Not Null
+phone
+VARCHAR(20)
+Unique, Not Null
+password_hash
+VARCHAR(255)
+Not Null
+status
+VARCHAR(20)
+Active/Inactive/Pending Verification
+created_at
+DATETIME
+Default current UTC time
+Table: donor_profiles
+Column
+Data Type
+Constraint / Description
+donor_id
+INTEGER
+Primary Key, Foreign Key -> users.user_id
+organization_name
+VARCHAR(150)
+Nullable
+donor_type
+VARCHAR(40)
+Restaurant/Hotel/Event/Household
+address
+VARCHAR(255)
+Not Null
+is_verified
+BOOLEAN
+Default false
+Table: receiver_profiles
+Column
+Data Type
+Constraint / Description
+receiver_id
+INTEGER
+Primary Key, Foreign Key -> users.user_id
+organization_name
+VARCHAR(150)
+Not Null
+registration_no
+VARCHAR(80)
+Unique, Nullable
+capacity_people
+INTEGER
+Not Null
+address
+VARCHAR(255)
+Not Null
+is_verified
+BOOLEAN
+Default false
+Table: volunteer_profiles
+Column
+Data Type
+Constraint / Description
+volunteer_id
+INTEGER
+Primary Key, Foreign Key -> users.user_id
+vehicle_type
+VARCHAR(30)
+Bike/Car/Van
+license_no
+VARCHAR(50)
+Nullable
+is_available
+BOOLEAN
+Default true
+service_area
+VARCHAR(120)
+Nullable
+Table: food_categories
+Column
+Data Type
+Constraint / Description
+category_id
+INTEGER
+Primary Key
+category_name
+VARCHAR(80)
+Unique, Not Null
+is_active
+BOOLEAN
+Default true
+Table: food_listings
+Column
+Data Type
+Constraint / Description
+listing_id
+INTEGER
+Primary Key
+donor_id
+INTEGER
+Foreign Key -> donor_profiles.donor_id
+category_id
+INTEGER
+Foreign Key -> food_categories.category_id
+food_title
+VARCHAR(150)
+Not Null
+quantity
+INTEGER
+Not Null
+quantity_unit
+VARCHAR(20)
+Packets/Kg/Meals
+prepared_time
+DATETIME
+Nullable
+expiry_time
+DATETIME
+Not Null
+pickup_window_start
+DATETIME
+Not Null
+pickup_window_end
+DATETIME
+Not Null
+listing_status
+VARCHAR(25)
+Open/Allocated/Picked/Expired/Cancelled
+Table: pickup_requests
+Column
+Data Type
+Constraint / Description
+request_id
+INTEGER
+Primary Key
+listing_id
+INTEGER
+Foreign Key -> food_listings.listing_id
+receiver_id
+INTEGER
+Foreign Key -> receiver_profiles.receiver_id
+requested_qty
+INTEGER
+Not Null
+request_status
+VARCHAR(25)
+Pending/Approved/Rejected/Cancelled
+requested_at
+DATETIME
+Default current UTC time
+Table: pickup_assignments
+Column
+Data Type
+Constraint / Description
+assignment_id
+INTEGER
+Primary Key
+request_id
+INTEGER
+Foreign Key -> pickup_requests.request_id
+volunteer_id
+INTEGER
+Foreign Key -> volunteer_profiles.volunteer_id
+assigned_at
+DATETIME
+Default current UTC time
+assignment_status
+VARCHAR(30)
+Assigned/Picked/Delivered/Failed
+Table: deliveries
+Column
+Data Type
+Constraint / Description
+delivery_id
+INTEGER
+Primary Key
+assignment_id
+INTEGER
+Foreign Key -> pickup_assignments.assignment_id
+pickup_time
+DATETIME
+Nullable
+drop_time
+DATETIME
+Nullable
+delivery_status
+VARCHAR(25)
+InTransit/Delivered/Failed
+proof_image_url
+VARCHAR(255)
+Nullable
+Table: notifications
+Column
+Data Type
+Constraint / Description
+notification_id
+INTEGER
+Primary Key
+user_id
+INTEGER
+Foreign Key -> users.user_id
+title
+VARCHAR(120)
+Not Null
+message
+TEXT
+Not Null
+channel
+VARCHAR(20)
+App/SMS/Email
+is_read
+BOOLEAN
+Default false
+sent_at
+DATETIME
+Default current UTC time
+Table: feedback
+Column
+Data Type
+Constraint / Description
+feedback_id
+INTEGER
+Primary Key
+request_id
+INTEGER
+Foreign Key -> pickup_requests.request_id
+rating
+INTEGER
+Range 1 to 5
+comments
+VARCHAR(255)
+Nullable
+created_at
+DATETIME
+Default current UTC time
+Table: audit_logs
+Column
+Data Type
+Constraint / Description
+log_id
+INTEGER
+Primary Key
+actor_user_id
+INTEGER
+Foreign Key -> users.user_id
+action
+VARCHAR(120)
+Not Null
+entity_name
+VARCHAR(80)
+Not Null
+entity_id
+INTEGER
+Nullable
+ip_address
+VARCHAR(45)
+Nullable
+created_at
+DATETIME
+Default current UTC time
+Data Flow Diagram (DFD)
+DFD Level 0 (Context Diagram)
+Donors submit food listings with quantity and pickup schedule.
+Receivers place requests for suitable available listings.
+Volunteers receive pickup assignments and update delivery status.
+Admin verifies entities, resolves conflicts, and monitors platform performance.
+System stores all records and publishes notifications to stakeholders.
+DFD Level 1 (Major Processes)
+Process 1: Authentication and role-based access control.
+Process 2: Food listing creation, validation, and availability lifecycle.
+Process 3: Receiver request handling and donor approval workflow.
+Process 4: Volunteer assignment, pickup tracking, and delivery confirmation.
+Process 5: Notification dispatch, reporting, feedback, and audit logging.
+Entity Relationship Diagram (ERD)
+The ERD model links users and roles with donor, receiver, and volunteer profiles, food listings, pickup requests, assignments, deliveries, feedback, and audit logs. This structure supports transactional consistency, accountability, and impact analytics.
+One role can be mapped to many users.
+One donor can create many food listings.
+One listing can receive multiple pickup requests.
+One approved request can be assigned to one volunteer assignment at a time.
+Each assignment maps to one delivery lifecycle and can collect feedback.
+Conclusion
+The Food Waste Management (Food Share) platform is a strong BCA project that combines social impact with practical software engineering. It demonstrates role-based architecture, transactional workflow design, data integrity, and scalable reporting for real-world deployment.
+DFD and ERD Visual Diagrams
+Data Flow Diagram (DFD) - Visual
+Entity Relationship Diagram (ERD) - Visual
